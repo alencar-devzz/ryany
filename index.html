@@ -37,8 +37,6 @@ const STEM=list(1800,()=>[rnd(),nor(1.6),nor(1.6)]);
 
 const EM=list(700,()=>[uni(-1,1)*560,uni(-1,1)*450+450,uni(-1,1),rnd()]);
 const STAR=list(2200,()=>[rnd(),rnd()]);
-const METEORO=list(6,()=>[rnd(),rnd(),2.6+rnd()*2.4,rnd()]);  // x, y, intervalo, atraso
-const GRAOS=list(420,()=>[rnd()**1.6,nor(1),nor(1),rnd()]);   // particulas da cauda
 
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -158,22 +156,11 @@ const MINI=[[-250,-150,  40,.34],[ 245,-120, -50,.36],
             [  50,-200, 230,.30],[ -60,-230,-220,.30],
             [-150,-300, 100,.24],[ 160,-290,  70,.25]];
 
-// ---------- fundo: estrelas, meteoros e faiscas ----------
+// ---------- fundo: estrelas e faiscas ----------
 function fundo(forca){
   for(let i=0;i<STAR.length*forca;i++){
     const x=STAR[i][0]*W,y=STAR[i][1]*H,w=.25+.2*Math.sin(2*t+x);put(x,y,.8*w,.85*w,w);
   }
-  // meteoros: cabeca brilhante e cauda de particulas
-  METEORO.forEach(([px,py,cada,atraso],m)=>{
-    const fase=(t+atraso*cada)/cada, volta=Math.floor(fase), q=(fase-volta)*cada/1.3;
-    if(q>1||forca<1)return;
-    const x0=(px+volta*.618)%1*W+W*.3, y0=(py+volta*.377)%1*H*.6-60;
-    const dx=-.8, dy=.6, cx=x0+dx*q*760, cy=y0+dy*q*760, vis=Math.sin(Math.PI*q);
-    for(const[d,a,b,r]of GRAOS){
-      const cauda=d*230, abre=1+d*4, k=(1-d)**2*vis*(.5+r);
-      put(cx-dx*cauda+a*abre, cy-dy*cauda+b*abre, k*(.35+.6*(1-d)), k*(.55+.4*(1-d)), k*1.2);
-    }
-  });
   for(let i=0;i<EM.length*forca;i++){
     const[ex,ey,ez,ti]=EM[i];
     const y=(ey+38*t)%900-380, x=ex+25*Math.sin(.7*t+ez*6), k=(.5+.5*Math.sin(4*t+ex))*1.1;
